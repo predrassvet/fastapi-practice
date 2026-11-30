@@ -1,6 +1,9 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
+from db import init_db, add_task_to_db, get_all_tasks
 
 app = FastAPI()
+init_db()
 
 @app.get("/")
 def message() -> dict:
@@ -15,3 +18,20 @@ def hello(name: str) -> dict:
 @app.get("/square/{number}")
 def square(number: int) -> int:
     return number * number 
+
+@app.get("/tasks")
+def get_tasks():
+    all_tasks = get_all_tasks()
+    list_id = []
+    for task in all_tasks:
+        list_id.append({"id" : task[0], "name" : task[1], "deadline" : task[2], "done" : task[3]})
+    return list_id
+
+class Task(BaseModel):
+    name: str
+    deadline: str
+
+@app.post("/tasks")
+def task_name(task: Task) -> dict:
+    add_task_to_db(task.name, task.deadline)
+    return {"message" : "Задача сохранена", "name" : task.name}
