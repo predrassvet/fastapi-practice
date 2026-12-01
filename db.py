@@ -22,19 +22,22 @@ def get_all_tasks() -> list:
         rows = cur.fetchall() 
         return rows
     
-def mark_done(task_id: int) -> None:
+def mark_done(task_id: int) -> int:
     with closing(sqlite3.connect(DB_PATH)) as conn:
         cur = conn.cursor()
         cur.execute("UPDATE tasks SET done = True WHERE tasks.id = (?)", (task_id, ))
+        cnt_mr_done = cur.rowcount
         conn.commit()
+        return cnt_mr_done
 
-def delete_task(task_id: int) -> None:
+def delete_task(task_id: int) -> int:
     with closing(sqlite3.connect(DB_PATH)) as conn:
         cur = conn.cursor()
         cur.execute("DELETE FROM tasks WHERE id = ?", (task_id, ))
+        count_del = cur.rowcount
         conn.commit()
-
-
+        return count_del
+    
 def iter_task() -> Iterator[tuple]:
     with closing(sqlite3.connect(DB_PATH)) as conn:
         cur = conn.cursor()
@@ -50,22 +53,10 @@ def iter_undone_tasks() -> Iterator[tuple]:
         for task in cur:
             yield task 
 
-def count_tasks() ->int:
+def count_tasks() -> int:
     with closing(sqlite3.connect(DB_PATH)) as conn:
         cur = conn.cursor()
         cur.execute("SELECT COUNT(*) FROM tasks")
         count = cur.fetchone() 
         return count[0]
 
-
-if __name__ == "__main__":
-    n = iter_task()
-    for i in n:
-        print(i)
-    for i in n:
-        print(i)
-    j = iter_undone_tasks()
-    for i in j:
-        print(i)
-    h = count_tasks()
-    print(h)
