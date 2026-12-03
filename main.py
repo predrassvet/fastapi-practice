@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from db import init_db, add_task_to_db, get_all_tasks, delete_task, mark_done
+from db import init_db, add_task_to_db, get_all_tasks, delete_task, mark_done, get_task
 
 app = FastAPI()
 init_db()
@@ -51,3 +51,10 @@ def update_task_done(task_id: int) -> dict:
         return {"message" : "Задача отмечена выполненной", "id" : task_id}
     else:
         raise HTTPException(status_code=404, detail="Задача не найдена")
+
+@app.get("/tasks/{task_id}")
+def view_one_task(task_id: int) -> dict:
+    task = get_task(task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="Задача не найдена")
+    return {"id" : task[0], "name" : task[1], "deadline" : task[2], "done" : task[3]}

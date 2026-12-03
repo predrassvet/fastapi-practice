@@ -60,3 +60,10 @@ def count_tasks() -> int:
         count = cur.fetchone() 
         return count[0]
 
+def get_task(task_id: int) -> tuple | None:
+    with closing(sqlite3.connect(DB_PATH)) as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM tasks WHERE id = ?", (task_id, ))
+        task = cur.fetchone()
+        conn.commit()
+        return task
