@@ -1,14 +1,18 @@
 import pytest
 import db
-from db import add_task_to_db, init_db
+from db import add_task_to_db, init_db, get_connection
 from fastapi.testclient import TestClient
 from main import app
+import psycopg
+import os
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
-    database = tmp_path / "task.db"
-    monkeypatch.setattr(db, "DB_PATH", database)
+def client(monkeypatch):
+    monkeypatch.setenv("PG_DBNAME", "fastapi_practice_test")
     init_db()
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("TRUNCATE tasks RESTART IDENTITY;")
     client = TestClient(app)
     return client
 
